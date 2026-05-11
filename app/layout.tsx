@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { isClerkConfigured } from "@/lib/clerk-config";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -27,17 +28,21 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <ClerkProvider>
-      <html
-        lang="en"
-        className={`${display.variable} ${sans.variable}`}
-        suppressHydrationWarning
-      >
-        <body className="relative z-[1] min-h-screen font-sans">
-          {children}
-        </body>
-      </html>
-    </ClerkProvider>
+  const clerkOn = isClerkConfigured();
+
+  const shell = (
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="relative z-[1] min-h-screen font-sans">{children}</body>
+    </html>
   );
+
+  if (!clerkOn) {
+    return shell;
+  }
+
+  return <ClerkProvider>{shell}</ClerkProvider>;
 }
